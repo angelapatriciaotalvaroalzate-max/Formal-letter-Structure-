@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Formal Letter Quest (B1)</title>
+  <style>
+    :root{
+      --bg1:#0ea5e9;
+      --bg2:#a855f7;
+      --bg3:#22c55e;
+      --card:#ffffff;
+      --ink:#0f172a;
+      --muted:#475569;
+      --soft:#eef2ff;
+      --soft2:#f1f5f9;
+      --good:#16a34a;
+      --bad:#ef4444;
+      --gold:#f59e0b;
+      --shadow: 0 18px 60px rgba(2,6,23,.18);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      min-height:100vh;
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(255,255,255,.28), transparent 60%),
+        radial-gradient(900px 600px at 90% 20%, rgba(255,255,255,.18), transparent 60%),
+        linear-gradient(120deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+      display:grid;
+      place-items:center;
+      padding:18px;
+    }
+    .wrap{ width:min(1050px, 100%); }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:14px; flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      color:white;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: rgba(255,255,255,.22);
+      display:grid; place-items:center;
+      box-shadow: 0 10px 25px rgba(0,0,0,.18);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.22);
+    }
+    .brand h1{ font-size:18px; margin:0; line-height:1.1; }
+    .brand .sub{ font-size:13px; opacity:.9; }
+    .hud{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .pill{
+      background: rgba(255,255,255,.22);
+      color:white;
+      border: 1px solid rgba(255,255,255,.25);
+      backdrop-filter: blur(10px);
+      border-radius:999px;
+      padding:8px 11px;
+      font-size:13px;
+      display:flex; gap:8px; align-items:center;
+      box-shadow: 0 10px 25px rgba(0,0,0,.12);
+    }
+    .pill strong{ font-variant-numeric: tabular-nums; }
+    .card{
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.35);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap:0;
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns:1fr; }
+    }
+    .main{ padding:18px; }
+    .side{
+      padding:18px;
+      background: linear-gradient(180deg, #f8fafc, #eef2ff);
+      border-left: 1px solid #e2e8f0;
+    }
+    @media (max-width: 920px){
+      .side{ border-left:none; border-top:1px solid #e2e8f0; }
+    }
+    .modeRow{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      margin-bottom:10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      background: #0f172a;
+      color:white;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+    }
+    .modeName{
+      font-size:13px;
+      color: var(--muted);
+    }
+    .prompt{
+      margin:10px 0 14px;
+      font-size:18px;
+      line-height:1.35;
+    }
+    .subprompt{
+      margin-top:-6px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .panel{
+      border: 1px solid #e2e8f0;
+      background: white;
+      border-radius: 16px;
+      padding:14px;
+    }
+    .choices{ display:grid; gap:10px; margin-top:12px; }
+    button.choice{
+      width:100%;
+      border: 1px solid #e2e8f0;
+      background: white;
+      border-radius: 14px;
+      padding:12px 12px;
+      font-size:15px;
+      cursor:pointer;
+      transition: transform .04s ease, box-shadow .2s ease, border-color .2s ease;
+      text-align:left;
+    }
+    button.choice:hover{
+      border-color:#a5b4fc;
+      box-shadow: 0 14px 28px rgba(2,6,23,.10);
+    }
+    button.choice:active{ transform: translateY(1px); }
+    button.choice[disabled]{ cursor:not-allowed; opacity:.7; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .btn{
+      border:0; cursor:pointer;
+      padding:10px 12px; border-radius:14px;
+      font-size:14px;
+      background:#0f172a; color:white;
+    }
+    .btn.secondary{
+      background: #eef2ff;
+      color:#0f172a;
+      border: 1px solid #dbeafe;
+    }
+    .fb{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:14px;
+      display:none;
+    }
+    .fb.ok{ background:#ecfdf5; border:1px solid #bbf7d0; color:#166534; }
+    .fb.no{ background:#fff1f2; border:1px solid #fecdd3; color:#9f1239; }
+
+    /* Build letter (ordering) */
+    .buildCols{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:10px;
+    }
+    @media (max-width: 720px){
+      .buildCols{ grid-template-columns:1fr; }
+    }
+    .list{
+      border:1px dashed #cbd5e1;
+      border-radius:14px;
+      padding:10px;
+      min-height: 120px;
+      background: #f8fafc;
+    }
+    .chip{
+      background:white;
+      border:1px solid #e2e8f0;
+      border-radius: 14px;
+      padding:10px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin:8px 0;
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip small{ color:var(--muted); display:block; margin-top:2px; }
+    .chip .move{
+      display:flex; gap:6px;
+    }
+    .iconBtn{
+      border:1px solid #e2e8f0;
+      background:#f8fafc;
+      border-radius: 12px;
+      padding:6px 8px;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .progress{
+      height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;
+      margin-top:8px;
+    }
+    .bar{ height:100%; width:0%; background: linear-gradient(90deg, #0ea5e9, #a855f7); transition: width .25s ease; }
+    .side h3{ margin:0 0 10px; font-size:14px; color:#0f172a; }
+    .mini{ font-size:13px; color:var(--muted); line-height:1.35; }
+    .rule{
+      background:white;
+      border:1px solid #e2e8f0;
+      border-radius:14px;
+      padding:10px 12px;
+      margin-top:10px;
+      font-size:13px;
+      color:#334155;
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(2,6,23,.45);
+      display:none;
+      place-items:center;
+      padding:18px;
+    }
+    .modal .box{
+      width:min(620px, 100%);
+      background:white;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding:18px;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+    .big{ font-size:22px; margin:0 0 8px; }
+    .kvs{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    .kv{ border:1px solid #e2e8f0; border-radius:14px; padding:10px 12px; }
+    .kv .k{ font-size:12px; color:var(--muted); }
+    .kv .v{ font-size:18px; margin-top:2px; font-variant-numeric: tabular-nums; }
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      background: #fef3c7;
+      color:#92400e;
+      border:1px solid #fde68a;
+      padding:6px 10px;
+      border-radius: 999px;
+      font-size:12px;
+      margin-top:8px;
+    }
+    .teacher{
+      margin-top:10px;
+      font-size:12px;
+      color:#64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          ✉️
+        </div>
+        <div>
+          <h1>Formal Letter Quest</h1>
+          <div class="sub">B1 gamified practice: structure • phrases • tone</div>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="pill">⭐ Score <strong id="score">0</strong></div>
+        <div class="pill">🔥 Streak <strong id="streak">0</strong></div>
+        <div class="pill">❤️ Lives <strong id="lives">3</strong></div>
+        <div class="pill">⏱️ Time <strong id="time">90</strong>s</div>
+        <div class="pill">🏅 Badge <strong id="badge">Rookie</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="main">
+          <div class="modeRow">
+            <div class="badge" id="levelBadge">Level 1</div>
+            <div class="modeName" id="modeName">Build the letter</div>
+          </div>
+
+          <div class="prompt" id="prompt"></div>
+          <div class="subprompt" id="subprompt"></div>
+
+          <div class="panel" id="panelArea"></div>
+
+          <div class="fb ok" id="fbOk"></div>
+          <div class="fb no" id="fbNo"></div>
+
+          <div class="row">
+            <button class="btn secondary" id="hintBtn" type="button">Hint</button>
+            <button class="btn secondary" id="skipBtn" type="button">Skip (−1 life)</button>
+            <button class="btn" id="restartBtn" type="button">Restart</button>
+          </div>
+        </div>
+
+        <div class="side">
+          <h3>Progress</h3>
+          <div class="progress"><div class="bar" id="bar"></div></div>
+          <div class="mini" id="miniText" style="margin-top:10px;"></div>
+
+          <h3 style="margin-top:16px;">B1 Cheat Sheet</h3>
+          <div class="rule"><strong>Greeting:</strong> Dear Sir/Madam, / Dear Mr/Ms + surname</div>
+          <div class="rule"><strong>Purpose:</strong> I am writing to… / I would like to…</div>
+          <div class="rule"><strong>Request:</strong> I would be grateful if you could…</div>
+          <div class="rule"><strong>Close:</strong> Yours faithfully (no name) / Yours sincerely (name)</div>
+
+          <div class="teacher" id="teacherNote"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="box">
+      <p class="big" id="endTitle">Quest Complete!</p>
+      <p class="mini" id="endText"></p>
+      <div class="tag" id="rankTag">🏆 Rank: Bronze</div>
+
+      <div class="kvs">
+        <div class="kv"><div class="k">Score</div><div class="v" id="endScore">0</div></div>
+        <div class="kv"><div class="k">Best streak</div><div class="v" id="endBest">0</div></div>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <button class="btn" id="playAgainBtn" type="button">Play Again</button>
+        <button class="btn secondary" id="copyLinkBtn" type="button">Copy Game Link</button>
+      </div>
+      <div class="teacher" id="copyNote"></div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   GAME CONTENT (B1)
+   You can edit scenarios + phrases here.
+   ========================= */
+
+const SCENARIOS = [
+  {
+    title: "Complaint: noisy neighbor (to building manager)",
+    purpose: "Write a formal letter to complain about noise at night and request action.",
+    receiver: "Building Manager",
+  },
+  {
+    title: "Request: course information (to language school)",
+    purpose: "Write asking for information about course dates, prices, and level test.",
+    receiver: "Admissions Office",
+  },
+  {
+    title: "Application: part-time job (to shop manager)",
+    purpose: "Write applying for a job and describing experience + availability.",
+    receiver: "Hiring Manager",
+  },
+];
+
+const LETTER_PARTS = [
+  { key:"sender", name:"Sender’s address", example:"12 Green Street, Bogotá, Colombia", tip:"Top right/left depending on style. Include city/country." },
+  { key:"date", name:"Date", example:"1 February 2026", tip:"Write the date on a separate line." },
+  { key:"receiver", name:"Receiver’s address / position", example:"The Manager, City Language School", tip:"Optional in exams, but good practice." },
+  { key:"greeting", name:"Formal greeting", example:"Dear Sir or Madam,", tip:"Use this if you don’t know the name." },
+  { key:"opening", name:"Opening sentence (purpose)", example:"I am writing to complain about…", tip:"State purpose clearly." },
+  { key:"details", name:"Details (2nd paragraph)", example:"The noise happens after 11 p.m. and…", tip:"Give facts/examples." },
+  { key:"request", name:"Request / action", example:"I would be grateful if you could…", tip:"Be polite and specific." },
+  { key:"closing", name:"Closing sentence", example:"I look forward to your reply.", tip:"Short and polite." },
+  { key:"signoff", name:"Sign-off", example:"Yours faithfully,", tip:"Faithfully = unknown name. Sincerely = known name." },
+  { key:"name", name:"Your name", example:"Angela Pérez", tip:"Write your full name." },
+];
+
+// Multiple-choice: pick the best formal phrase
+const PHRASE_QUESTIONS = [
+  {
+    prompt: "Choose the best formal opening (purpose) for a complaint letter:",
+    options: [
+      "I’m writing ‘cause this is super annoying.",
+      "I am writing to complain about the noise in my building.",
+      "Hey! There’s a problem with the noise."
+    ],
+    answer: "I am writing to complain about the noise in my building.",
+    tip: "Formal letters avoid slang like 'cause' or 'Hey'."
+  },
+  {
+    prompt: "Choose the most polite request:",
+    options: [
+      "Fix it now.",
+      "Can you fix it?",
+      "I would be grateful if you could look into this matter."
+    ],
+    answer: "I would be grateful if you could look into this matter.",
+    tip: "Use polite, indirect requests in formal writing."
+  },
+  {
+    prompt: "Choose the correct sign-off if you DON'T know the name:",
+    options: [
+      "Yours sincerely,",
+      "Yours faithfully,",
+      "See you,"
+    ],
+    answer: "Yours faithfully,",
+    tip: "Faithfully = Dear Sir/Madam. Sincerely = name known."
+  },
+  {
+    prompt: "Which sentence is best for closing?",
+    options: [
+      "Write me back ASAP!",
+      "I look forward to hearing from you.",
+      "Ok bye."
+    ],
+    answer: "I look forward to hearing from you.",
+    tip: "Closings should be polite and neutral."
+  }
+];
+
+// Fix the mistake (formal vs informal or structure mistakes)
+const FIX_QUESTIONS = [
+  {
+    prompt: "Spot the mistake: “Dear manager,”",
+    options: [
+      "It should be 'Dear Manager,' with capital letter.",
+      "It should be 'Hi manager!'",
+      "It’s perfect as it is."
+    ],
+    answer: "It should be 'Dear Manager,' with capital letter.",
+    tip: "Titles are capitalized in formal greetings."
+  },
+  {
+    prompt: "Spot the mistake: “Yours sincerely,” after “Dear Sir or Madam,”",
+    options: [
+      "Correct: sincerely is always fine.",
+      "Wrong: it should be “Yours faithfully,”",
+      "Wrong: it should be “Thanks!”"
+    ],
+    answer: "Wrong: it should be “Yours faithfully,”",
+    tip: "Dear Sir/Madam → Yours faithfully."
+  },
+  {
+    prompt: "Spot the mistake: “I want information about your course. Send it.”",
+    options: [
+      "Too direct. Use: 'I would like to request information about…'",
+      "Add emojis to be friendly 🙂",
+      "It’s formal enough."
+    ],
+    answer: "Too direct. Use: 'I would like to request information about…'",
+    tip: "Formal tone: polite requests, not commands."
+  }
+];
+
+/* =========================
+   GAME ENGINE
+   ========================= */
+const LEVELS = [
+  { key:"build", name:"Build the letter", rounds: 2 },
+  { key:"phrases", name:"Choose the formal phrase", rounds: 4 },
+  { key:"fix", name:"Fix the mistake", rounds: 3 }
+];
+
+let score=0, streak=0, bestStreak=0, lives=3, timeLeft=90;
+let timerId=null;
+
+let levelIndex=0, roundInLevel=0;
+let scenario = null;
+
+// Build letter state
+let buildPool = [];
+let buildAnswerOrder = LETTER_PARTS.map(p=>p.key); // correct order
+
+const el = (id)=>document.getElementById(id);
+const panelArea = el("panelArea");
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function setHUD(){
+  el("score").textContent = String(score);
+  el("streak").textContent = String(streak);
+  el("lives").textContent = String(lives);
+  el("time").textContent = String(timeLeft);
+
+  const badge = badgeFromScore(score);
+  el("badge").textContent = badge;
+
+  const totalRounds = LEVELS.reduce((s,l)=>s+l.rounds,0);
+  const done = LEVELS.slice(0, levelIndex).reduce((s,l)=>s+l.rounds,0) + roundInLevel;
+  const pct = Math.round((done/totalRounds)*100);
+  el("bar").style.width = pct + "%";
+
+  el("teacherNote").textContent =
+    "Teacher tip: Ask students to replay until they reach Gold. They can screenshot the final rank.";
+
+  el("miniText").textContent = progressText();
+}
+
+function badgeFromScore(s){
+  if(s>=260) return "Legend";
+  if(s>=180) return "Gold";
+  if(s>=110) return "Silver";
+  return "Rookie";
+}
+
+function progressText(){
+  const L = LEVELS[levelIndex];
+  const totalRounds = LEVELS.reduce((s,l)=>s+l.rounds,0);
+  const done = LEVELS.slice(0, levelIndex).reduce((s,l)=>s+l.rounds,0) + roundInLevel;
+  return `Level ${levelIndex+1}/${LEVELS.length}: ${L.name} • Round ${roundInLevel+1}/${L.rounds} • Progress ${done}/${totalRounds}`;
+}
+
+function showFeedback(ok, text){
+  el("fbOk").style.display="none";
+  el("fbNo").style.display="none";
+  if(ok){
+    el("fbOk").textContent=text;
+    el("fbOk").style.display="block";
+  }else{
+    el("fbNo").textContent=text;
+    el("fbNo").style.display="block";
+  }
+}
+
+function startTimer(){
+  if(timerId) clearInterval(timerId);
+  timerId = setInterval(()=>{
+    timeLeft -= 1;
+    el("time").textContent = String(timeLeft);
+    if(timeLeft<=0) endGame("Time’s up!");
+  }, 1000);
+}
+
+function startGame(){
+  score=0; streak=0; bestStreak=0; lives=3; timeLeft=90;
+  levelIndex=0; roundInLevel=0;
+  scenario = SCENARIOS[Math.floor(Math.random()*SCENARIOS.length)];
+
+  el("modal").style.display="none";
+  setHUD();
+  render();
+  startTimer();
+}
+
+function render(){
+  const L = LEVELS[levelIndex];
+  el("levelBadge").textContent = `Level ${levelIndex+1}`;
+  el("modeName").textContent = L.name;
+
+  showFeedback(true,""); // hides
+  if(L.key==="build") renderBuild();
+  if(L.key==="phrases") renderPhrases();
+  if(L.key==="fix") renderFix();
+  setHUD();
+}
+
+function nextRound(){
+  roundInLevel += 1;
+  const L = LEVELS[levelIndex];
+  if(roundInLevel >= L.rounds){
+    levelIndex += 1;
+    roundInLevel = 0;
+  }
+  if(levelIndex >= LEVELS.length){
+    endGame("Quest complete!");
+    return;
+  }
+  render();
+}
+
+function applyCorrectPoints(){
+  streak += 1;
+  bestStreak = Math.max(bestStreak, streak);
+  const bonus = Math.min(12, (streak-1)*3);
+  score += (18 + bonus);
+}
+
+function applyWrongPenalty(){
+  lives -= 1;
+  streak = 0;
+}
+
+function endIfNoLives(){
+  if(lives<=0){
+    endGame("No lives left!");
+    return true;
+  }
+  return false;
+}
+
+function endGame(reason){
+  if(timerId) clearInterval(timerId);
+  timerId=null;
+
+  const rank = rankFromScore(score);
+  el("endTitle").textContent = reason;
+  el("endText").textContent = "You practiced structure, phrases, and tone. Replay to improve your rank!";
+  el("rankTag").textContent = `🏆 Rank: ${rank}`;
+  el("endScore").textContent = String(score);
+  el("endBest").textContent = String(bestStreak);
+  el("copyNote").textContent = "";
+  el("modal").style.display="grid";
+}
+
+function rankFromScore(s){
+  if(s>=250) return "Legend";
+  if(s>=175) return "Gold";
+  if(s>=105) return "Silver";
+  return "Bronze";
+}
+
+/* =========================
+   Level 1: BUILD LETTER
+   Students click parts to move into "Your Letter" in correct order.
+   ========================= */
+function renderBuild(){
+  el("prompt").textContent = `Mission: Build a formal letter for: ${scenario.title}`;
+  el("subprompt").textContent = scenario.purpose;
+
+  // For each build round, re-shuffle
+  buildPool = shuffle(LETTER_PARTS).map(p=>p.key);
+  const chosen = []; // student's order
+
+  panelArea.innerHTML = `
+    <div class="mini">Click parts to move them into <strong>Your Letter</strong>. Use arrows to adjust order. When ready, press <strong>Check</strong>.</div>
+    <div class="buildCols">
+      <div>
+        <div class="mini" style="margin:6px 0 8px;"><strong>Parts (click to add)</strong></div>
+        <div class="list" id="partsList"></div>
+      </div>
+      <div>
+        <div class="mini" style="margin:6px 0 8px;"><strong>Your Letter (order matters!)</strong></div>
+        <div class="list" id="yourList"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="checkBuildBtn" type="button">Check</button>
+      <button class="btn secondary" id="resetBuildBtn" type="button">Reset order</button>
+    </div>
+  `;
+
+  const partsList = document.getElementById("partsList");
+  const yourList = document.getElementById("yourList");
+
+  function renderLists(){
+    partsList.innerHTML = "";
+    yourList.innerHTML = "";
+
+    buildPool.forEach(key=>{
+      const p = LETTER_PARTS.find(x=>x.key===key);
+      const div = document.createElement("div");
+      div.className="chip";
+      div.innerHTML = `
+        <div>
+          <strong>${p.name}</strong>
+          <small>${p.example}</small>
+        </div>
+        <span style="color:#64748b;font-size:12px;">+ add</span>
+      `;
+      div.addEventListener("click", ()=>{
+        // move to chosen
+        buildPool = buildPool.filter(k=>k!==key);
+        chosen.push(key);
+        renderLists();
+      });
+      partsList.appendChild(div);
+    });
+
+    chosen.forEach((key, i)=>{
+      const p = LETTER_PARTS.find(x=>x.key===key);
+      const div = document.createElement("div");
+      div.className="chip";
+      div.innerHTML = `
+        <div>
+          <strong>${i+1}. ${p.name}</strong>
+          <small>${p.example}</small>
+        </div>
+        <div class="move">
+          <button class="iconBtn" data-act="up">↑</button>
+          <button class="iconBtn" data-act="down">↓</button>
+          <button class="iconBtn" data-act="remove">✕</button>
+        </div>
+      `;
+      div.querySelectorAll(".iconBtn").forEach(btn=>{
+        btn.addEventListener("click",(e)=>{
+          e.stopPropagation();
+          const act = btn.getAttribute("data-act");
+          if(act==="up" && i>0){
+            [chosen[i-1], chosen[i]] = [chosen[i], chosen[i-1]];
+          }
+          if(act==="down" && i<chosen.length-1){
+            [chosen[i+1], chosen[i]] = [chosen[i], chosen[i+1]];
+          }
+          if(act==="remove"){
+            chosen.splice(i,1);
+            buildPool.push(key);
+            buildPool = shuffle(buildPool);
+          }
+          renderLists();
+        });
+      });
+      yourList.appendChild(div);
+    });
+  }
+
+  renderLists();
+
+  document.getElementById("resetBuildBtn").addEventListener("click", ()=>{
+    buildPool = shuffle(LETTER_PARTS).map(p=>p.key);
+    chosen.length = 0;
+    renderLists();
+    showFeedback(true,"");
+  });
+
+  document.getElementById("checkBuildBtn").addEventListener("click", ()=>{
+    if(chosen.length !== LETTER_PARTS.length){
+      showFeedback(false, "Add all parts before checking.");
+      return;
+    }
+    const correct = chosen.every((k, i)=>k===buildAnswerOrder[i]);
+    if(correct){
+      applyCorrectPoints();
+      showFeedback(true, `✅ Perfect structure! +points. Remember: Dear Sir/Madam → Yours faithfully.`);
+      setHUD();
+      setTimeout(nextRound, 900);
+    }else{
+      applyWrongPenalty();
+      const hint = structureHint(chosen);
+      showFeedback(false, `❌ Not quite. ${hint}`);
+      setHUD();
+      if(endIfNoLives()) return;
+    }
+  });
+}
+
+function structureHint(order){
+  // Find first mismatch and give tip
+  for(let i=0;i<buildAnswerOrder.length;i++){
+    if(order[i]!==buildAnswerOrder[i]){
+      const expected = LETTER_PARTS.find(x=>x.key===buildAnswerOrder[i]).name;
+      return `Check position ${i+1}. You should have: "${expected}" there.`;
+    }
+  }
+  return "Check the order of greeting, sign-off, and name.";
+}
+
+/* =========================
+   Level 2: FORMAL PHRASE MCQ
+   ========================= */
+function renderPhrases(){
+  const q = PHRASE_QUESTIONS[roundInLevel % PHRASE_QUESTIONS.length];
+
+  el("prompt").textContent = "Choose the best option (formal + correct)";
+  el("subprompt").textContent = q.prompt;
+
+  panelArea.innerHTML = `<div class="choices" id="choices"></div>`;
+  const choices = document.getElementById("choices");
+  const options = shuffle(q.options);
+
+  options.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className="choice";
+    b.type="button";
+    b.textContent = opt;
+    b.addEventListener("click", ()=> handleMCQ(opt, q.answer, q.tip));
+    choices.appendChild(b);
+  });
+}
+
+function handleMCQ(selected, answer, tip){
+  [...document.querySelectorAll("button.choice")].forEach(x=>x.disabled=true);
+
+  if(selected===answer){
+    applyCorrectPoints();
+    showFeedback(true, `✅ Correct! Tip: ${tip}`);
+    setHUD();
+    setTimeout(nextRound, 900);
+  }else{
+    applyWrongPenalty();
+    showFeedback(false, `❌ Not quite. Correct answer: "${answer}". Tip: ${tip}`);
+    setHUD();
+    if(endIfNoLives()) return;
+  }
+}
+
+/* =========================
+   Level 3: FIX THE MISTAKE
+   ========================= */
+function renderFix(){
+  const q = FIX_QUESTIONS[roundInLevel % FIX_QUESTIONS.length];
+
+  el("prompt").textContent = "Fix the mistake (formal writing)";
+  el("subprompt").textContent = q.prompt;
+
+  panelArea.innerHTML = `<div class="choices" id="choices"></div>`;
+  const choices = document.getElementById("choices");
+  const options = shuffle(q.options);
+
+  options.forEach(opt=>{
+    const b = document.createElement("button");
+    b.className="choice";
+    b.type="button";
+    b.textContent = opt;
+    b.addEventListener("click", ()=> handleMCQ(opt, q.answer, q.tip));
+    choices.appendChild(b);
+  });
+}
+
+/* =========================
+   Buttons
+   ========================= */
+el("restartBtn").addEventListener("click", startGame);
+
+el("skipBtn").addEventListener("click", ()=>{
+  lives -= 1;
+  streak = 0;
+  showFeedback(false, "⏭️ Skipped. You lost 1 life.");
+  setHUD();
+  if(endIfNoLives()) return;
+  setTimeout(nextRound, 600);
+});
+
+el("hintBtn").addEventListener("click", ()=>{
+  const L = LEVELS[levelIndex];
+  if(L.key==="build"){
+    showFeedback(true, "Hint: Address → Date → Greeting → Purpose → Details → Request → Closing → Sign-off → Name.");
+  } else if(L.key==="phrases"){
+    showFeedback(true, "Hint: Choose polite, indirect language. Avoid slang and emojis in formal letters.");
+  } else {
+    showFeedback(true, "Hint: Sir/Madam → faithfully. Name known → sincerely. Titles are capitalized.");
+  }
+});
+
+el("playAgainBtn").addEventListener("click", startGame);
+
+el("copyLinkBtn").addEventListener("click", async ()=>{
+  const link = window.location.href;
+  try{
+    await navigator.clipboard.writeText(link);
+    el("copyNote").textContent = "Copied! Share this link with your students.";
+  }catch{
+    el("copyNote").textContent = "Couldn’t auto-copy. Please copy the URL from your browser.";
+  }
+});
+
+/* Start */
+startGame();
+</script>
+</body>
+</html>
